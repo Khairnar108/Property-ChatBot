@@ -1,0 +1,20 @@
+{% extends "chatbot/base.html" %}
+{% block title %}My bookings{% endblock %}
+{% block content %}
+<h2>My bookings</h2>
+{% if bookings %}
+<table class="bookings-table">
+    <tr><th>Property</th><th>Visit date</th><th>Visit time</th><th>Status</th></tr>
+    {% for b in bookings %}
+    <tr>
+        <td>{{ b.property.title }}</td>
+        <td>{{ b.visit_date }}</td>
+        <td>{{ b.visit_time }}</td>
+        <td>{{ b.status }}</td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+<p>No bookings yet. <a href="{% url 'chat' %}">Go chat with the bot</a> to find a property.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "chatbot/base.html" %}
+{% block title %}Chat{% endblock %}
+{% block content %}
+<div class="chat-wrapper">
+    <div id="chat-window" class="chat-window">
+        <div class="message bot">
+            <p>Hi {{ user.username }}, tell me what you're looking for -
+            e.g. "need 2bhk flat in pune under 20000 near metro".</p>
+        </div>
+    </div>
+
+    <form id="chat-form" class="chat-input-row">
+        {% csrf_token %}
+        <button type="button" id="mic-btn" title="Speak your request" aria-label="Voice input">
+            <span id="mic-icon">&#127908;</span>
+        </button>
+        <input type="text" id="chat-text" placeholder="Type or speak your requirement..." autocomplete="off" required>
+        <button type="submit">Send</button>
+    </form>
+    <p id="mic-status" class="mic-status"></p>
+</div>
+
+<template id="property-card-template">
+    <div class="property-card">
+        <div class="score-badge"></div>
+        <h3 class="p-title"></h3>
+        <p class="p-meta"></p>
+        <p class="p-price"></p>
+        <p class="p-matched"></p>
+        <p class="p-missed"></p>
+        <button class="book-btn">Book visit</button>
+    </div>
+</template>
+
+<div id="booking-modal" class="modal hidden">
+    <div class="modal-box">
+        <h3>Schedule a visit</h3>
+        <form id="booking-form">
+            <label>Visit date</label>
+            <input type="date" id="visit-date" required>
+            <label>Visit time</label>
+            <input type="time" id="visit-time" required>
+            <label>Phone number</label>
+            <input type="tel" id="phone-number" required>
+            <div class="modal-actions">
+                <button type="button" id="cancel-booking">Cancel</button>
+                <button type="submit">Confirm booking</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="/static/chatbot/js/chat.js"></script>
+{% endblock %}
