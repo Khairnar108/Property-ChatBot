@@ -22,10 +22,12 @@ PROPERTY_TYPES = {
 }
 
 AMENITY_KEYWORDS = ["metro", "hospital", "college", "school", "gym", "lift",
-                     "wifi", "park", "market", "mall", "station", "parking"]
+                     "wifi", "park", "market", "mall", "station", "security",
+                     "garden", "cctv", "power backup", "swimming pool"]
 
 BUY_WORDS = ["buy", "purchase", "sale", "own"]
 RENT_WORDS = ["rent", "lease", "pg"]
+PARKING_WORDS = ["parking", "car parking", "parking space"]
 
 NUMBER_WORD_UNITS = {"k": 1_000, "thousand": 1_000, "lakh": 100_000, "lakhs": 100_000, "l": 100_000}
 
@@ -87,12 +89,19 @@ def _extract_property_type(text):
 
 
 def _extract_purpose(text):
+    """
+    Only returns 'Buy' or 'Rent' if the user actually said so. Returning
+    a default here was the main accuracy bug: it silently filtered out
+    every 'Buy' listing (and every listing generally) whenever the user
+    didn't mention rent/buy at all, and inflated the match score with a
+    criterion nobody asked for.
+    """
     text_low = text.lower()
-    if any(w in text_low for w in BUY_WORDS):
+    if any(re.search(r'\b' + re.escape(w) + r'\b', text_low) for w in BUY_WORDS):
         return "Buy"
-    if any(w in text_low for w in RENT_WORDS):
+    if any(re.search(r'\b' + re.escape(w) + r'\b', text_low) for w in RENT_WORDS):
         return "Rent"
-    return "Rent"  # sensible default
+    return None
 
 
 def _extract_furnished(text):
@@ -108,7 +117,21 @@ def _extract_furnished(text):
 
 def _extract_amenities(text):
     text_low = text.lower()
-    return [a for a in AMENITY_KEYWORDS if a in text_low]
+    found = []
+    for a in AMENITY_KEYWORDS:
+        if " " in a:  # multi-word phrase like "power backup" - substring is safe
+            if a in text_low:
+                found.append(a)
+        elif re.search(r'\b' + re.escape(a) + r'\b', text_low):
+            found.append(a)
+    return found
+
+
+def _extract_parking(text):
+    text_low = text.lower()
+    if any(w in text_low for w in PARKING_WORDS):
+        return True
+    return None
 
 
 def extract_filters(text, known_cities):
@@ -127,6 +150,7 @@ def extract_filters(text, known_cities):
         "bedrooms": _extract_bedrooms(text),
         "furnished": _extract_furnished(text),
         "amenities": _extract_amenities(text),
+        "parking": _extract_parking(text),
     }
     return {k: v for k, v in filters.items() if v not in (None, [], "")}
 
@@ -162,9 +186,13 @@ def score_property(prop, filters):
     if "budget" in filters:
         check("Budget", prop.price <= filters["budget"])
     if "bedrooms" in filters:
-        check("Bedrooms", prop.bedrooms == filters["bedrooms"])
+        # "2bhk" means *at least* 2 bedrooms is acceptable, not exactly 2 -
+        # a 3BHK still satisfies someone who asked for a 2BHK.
+        check("Bedrooms", prop.bedrooms >= filters["bedrooms"])
     if "furnished" in filters:
         check("Furnished", prop.furnished == filters["furnished"])
+    if "parking" in filters:
+        check("Parking", prop.parking is True)
     if "amenities" in filters:
         prop_amenities = set(prop.amenities_list())
         wanted = set(filters["amenities"])

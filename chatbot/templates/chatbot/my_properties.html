@@ -1,0 +1,26 @@
+{% extends "chatbot/base.html" %}
+{% block title %}My properties{% endblock %}
+{% block content %}
+<h2>My properties</h2>
+<a href="{% url 'add_property' %}" class="add-link">+ List a new property</a>
+
+{% if properties %}
+<div class="owned-list">
+    {% for p in properties %}
+    <div class="property-card">
+        <h3 class="p-title">{{ p.title }}</h3>
+        <p class="p-meta">{{ p.property_type }} - {{ p.purpose }} - {{ p.city }}{% if p.area %}, {{ p.area }}{% endif %} - {{ p.bedrooms }} BHK - {{ p.furnished }}</p>
+        <p class="p-price">Price: Rs. {{ p.price }}</p>
+        <p class="p-meta">Amenities: {{ p.amenities|default:"none listed" }}</p>
+        <p class="p-meta">{% if p.is_available %}Available{% else %}Not available{% endif %}</p>
+        <form method="post" action="{% url 'delete_property' p.id %}" onsubmit="return confirm('Delete this listing?');">
+            {% csrf_token %}
+            <button type="submit" class="delete-btn">Delete</button>
+        </form>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>You haven't listed any properties yet. <a href="{% url 'add_property' %}">List your first one</a>.</p>
+{% endif %}
+{% endblock %}

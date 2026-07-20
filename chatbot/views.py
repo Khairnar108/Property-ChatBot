@@ -9,6 +9,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from .models import Property, Booking, ChatMessage
+from .forms import PropertyForm
 from .nlp_utils import extract_filters, rank_properties
 
 
@@ -150,3 +151,32 @@ def book_property(request, property_id):
 def my_bookings(request):
     bookings = Booking.objects.filter(user=request.user).select_related("property").order_by("-created_at")
     return render(request, "chatbot/bookings.html", {"bookings": bookings})
+
+
+@login_required
+def add_property(request):
+    """Lets any logged-in user list a property they own (rent or sale)."""
+    if request.method == "POST":
+        form = PropertyForm(request.POST, request.FILES)
+        if form.is_valid():
+            prop = form.save(commit=False)
+            prop.owner = request.user
+            prop.save()
+            return redirect("my_properties")
+    else:
+        form = PropertyForm()
+    return render(request, "chatbot/add_property.html", {"form": form})
+
+
+@login_required
+def my_properties(request):
+    properties = Property.objects.filter(owner=request.user).order_by("-created_at")
+    return render(request, "chatbot/my_properties.html", {"properties": properties})
+
+
+@login_required
+@require_POST
+def delete_property(request, property_id):
+    prop = get_object_or_404(Property, id=property_id, owner=request.user)
+    prop.delete()
+    return redirect("my_properties")
