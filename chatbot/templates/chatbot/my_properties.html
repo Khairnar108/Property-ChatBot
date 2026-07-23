@@ -8,15 +8,24 @@
 <div class="owned-list">
     {% for p in properties %}
     <div class="property-card">
-        <h3 class="p-title">{{ p.title }}</h3>
-        <p class="p-meta">{{ p.property_type }} - {{ p.purpose }} - {{ p.city }}{% if p.area %}, {{ p.area }}{% endif %} - {{ p.bedrooms }} BHK - {{ p.furnished }}</p>
-        <p class="p-price">Price: Rs. {{ p.price }}</p>
-        <p class="p-meta">Amenities: {{ p.amenities|default:"none listed" }}</p>
-        <p class="p-meta">{% if p.is_available %}Available{% else %}Not available{% endif %}</p>
-        <form method="post" action="{% url 'delete_property' p.id %}" onsubmit="return confirm('Delete this listing?');">
-            {% csrf_token %}
-            <button type="submit" class="delete-btn">Delete</button>
-        </form>
+        <div class="card-image-wrap">
+            {% if p.image %}
+                <img class="p-image" src="{{ p.image.url }}" alt="{{ p.title }}">
+            {% else %}
+                <img class="p-image" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%23e4e1d6'/%3E%3C/svg%3E" alt="No photo">
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3 class="p-title">{{ p.title }}</h3>
+            <p class="p-meta">{{ p.property_type }} - {{ p.purpose }} - {{ p.city }}{% if p.area %}, {{ p.area }}{% endif %} - {{ p.bedrooms }} BHK - {{ p.furnished }}</p>
+            <p class="p-price">Rs. {{ p.price }}</p>
+            <p class="p-meta">Amenities: {{ p.amenities|default:"none listed" }}</p>
+            <p class="p-meta">{% if p.is_available %}Available{% else %}Not available{% endif %}</p>
+            <form method="post" action="{% url 'delete_property' p.id %}" onsubmit="return confirm('Delete this listing?');">
+                {% csrf_token %}
+                <button type="submit" class="delete-btn">Delete</button>
+            </form>
+        </div>
     </div>
     {% endfor %}
 </div>

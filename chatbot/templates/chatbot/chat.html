@@ -2,6 +2,11 @@
 {% load static %}
 {% block title %}Chat{% endblock %}
 {% block content %}
+<div class="chat-hero">
+    <h1>Find your next place</h1>
+    <p>Tell RentBot what you need - city, budget, bedrooms, amenities - typed or spoken.</p>
+</div>
+
 <div class="chat-wrapper">
     <div id="chat-window" class="chat-window">
         <div class="message bot">
@@ -16,26 +21,52 @@
             <span id="mic-icon">&#127908;</span>
         </button>
         <input type="text" id="chat-text" placeholder="Type or speak your requirement..." autocomplete="off" required>
-        <button type="submit">Send</button>
+        <button type="submit" class="send-btn">Send</button>
     </form>
     <p id="mic-status" class="mic-status"></p>
 </div>
 
 <template id="property-card-template">
     <div class="property-card">
-        <div class="score-badge"></div>
-        <h3 class="p-title"></h3>
-        <p class="p-meta"></p>
-        <p class="p-price"></p>
-        <p class="p-matched"></p>
-        <p class="p-missed"></p>
-        <button class="book-btn">Book visit</button>
+        <div class="card-image-wrap">
+            <img class="p-image" src="" alt="Property photo">
+            <div class="score-badge"></div>
+            <button class="save-btn" title="Save property" aria-label="Save property">&#9825;</button>
+        </div>
+        <div class="card-body">
+            <h3 class="p-title"></h3>
+            <p class="p-meta"></p>
+            <p class="p-price"></p>
+            <p class="p-matched"></p>
+            <p class="p-missed"></p>
+            <div class="card-actions">
+                <button class="details-btn">View details</button>
+                <button class="book-btn">Book visit</button>
+            </div>
+        </div>
     </div>
 </template>
 
+<div id="detail-modal" class="modal hidden">
+    <div class="modal-box detail-box">
+        <button type="button" class="modal-close" id="close-detail">&times;</button>
+        <img id="detail-image" class="detail-image" src="" alt="Property photo">
+        <h3 id="detail-title"></h3>
+        <p id="detail-meta" class="p-meta"></p>
+        <p id="detail-price" class="p-price"></p>
+        <p id="detail-description" class="detail-description"></p>
+        <p id="detail-amenities" class="p-meta"></p>
+        <div class="modal-actions">
+            <a id="detail-contact" href="#" class="contact-btn">Contact owner</a>
+            <button type="button" id="detail-book-btn">Book visit</button>
+        </div>
+    </div>
+</div>
+
 <div id="booking-modal" class="modal hidden">
     <div class="modal-box">
-        <h3>Schedule a visit</h3>
+        <img id="booking-image" class="booking-image hidden" src="" alt="Property photo">
+        <h3 id="booking-title">Schedule a visit</h3>
         <form id="booking-form">
             <label>Visit date</label>
             <input type="date" id="visit-date" required>

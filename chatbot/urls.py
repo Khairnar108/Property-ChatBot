@@ -12,4 +12,7 @@ urlpatterns = [
     path("add-property/", views.add_property, name="add_property"),
     path("my-properties/", views.my_properties, name="my_properties"),
     path("delete-property/<int:property_id>/", views.delete_property, name="delete_property"),
+    path("api/save/<int:property_id>/", views.toggle_save_property, name="toggle_save_property"),
+    path("saved/", views.saved_properties_view, name="saved_properties"),
+    path("api/property/<int:property_id>/", views.property_detail_api, name="property_detail_api"),
 ]

@@ -14,6 +14,7 @@
         {% if user.is_authenticated %}
             <a href="{% url 'add_property' %}">List a property</a>
             <a href="{% url 'my_properties' %}">My properties</a>
+            <a href="{% url 'saved_properties' %}">Saved</a>
             <a href="{% url 'my_bookings' %}">My bookings</a>
             <span class="nav-user">{{ user.username }}</span>
             <a href="{% url 'logout' %}">Logout</a>

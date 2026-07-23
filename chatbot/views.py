@@ -8,7 +8,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from .models import Property, Booking, ChatMessage
+from .models import Property, Booking, ChatMessage, SavedProperty
 from .forms import PropertyForm
 from .nlp_utils import extract_filters, rank_properties
 
@@ -75,6 +75,8 @@ def chat_api(request):
 
     ranked = rank_properties(queryset, filters)
 
+    saved_ids = set(SavedProperty.objects.filter(user=request.user).values_list("property_id", flat=True))
+
     properties_json = []
     for r in ranked:
         p = r["property"]
@@ -87,13 +89,18 @@ def chat_api(request):
             "area": p.area,
             "price": p.price,
             "bedrooms": p.bedrooms,
+            "bathrooms": p.bathrooms,
             "furnished": p.furnished,
+            "parking": p.parking,
             "amenities": p.amenities_list(),
             "image": p.image.url if p.image else None,
+            "contact_number": p.contact_number,
+            "description": p.description,
             "match_score": r["score"],
             "matched": r["matched"],
             "missed": r["missed"],
             "is_suggestion": r["is_suggestion"],
+            "is_saved": p.id in saved_ids,
         })
 
     if not filters:
@@ -180,3 +187,44 @@ def delete_property(request, property_id):
     prop = get_object_or_404(Property, id=property_id, owner=request.user)
     prop.delete()
     return redirect("my_properties")
+
+
+@login_required
+@require_POST
+def toggle_save_property(request, property_id):
+    """Favorite/unfavorite a property. Returns the new saved state."""
+    prop = get_object_or_404(Property, id=property_id)
+    saved, created = SavedProperty.objects.get_or_create(user=request.user, property=prop)
+    if not created:
+        saved.delete()
+        return JsonResponse({"saved": False})
+    return JsonResponse({"saved": True})
+
+
+@login_required
+def saved_properties_view(request):
+    saved = SavedProperty.objects.filter(user=request.user).select_related("property").order_by("-saved_at")
+    return render(request, "chatbot/saved_properties.html", {"saved": saved})
+
+
+@login_required
+def property_detail_api(request, property_id):
+    """Full property details for the booking modal / detail popup, including image URL."""
+    p = get_object_or_404(Property, id=property_id, is_available=True)
+    return JsonResponse({
+        "id": p.id,
+        "title": p.title,
+        "type": p.property_type,
+        "purpose": p.purpose,
+        "city": p.city,
+        "area": p.area,
+        "price": p.price,
+        "bedrooms": p.bedrooms,
+        "bathrooms": p.bathrooms,
+        "parking": p.parking,
+        "furnished": p.furnished,
+        "amenities": p.amenities_list(),
+        "image": p.image.url if p.image else None,
+        "contact_number": p.contact_number,
+        "description": p.description,
+    })

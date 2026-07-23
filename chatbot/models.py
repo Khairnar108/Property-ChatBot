@@ -36,6 +36,7 @@ class Property(models.Model):
     )
     description = models.TextField(blank=True)
     image = models.ImageField(upload_to="property_images/", blank=True, null=True)
+    contact_number = models.CharField(max_length=15, blank=True, help_text="Shown to interested users via 'Contact owner'")
     is_available = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -62,6 +63,19 @@ class Booking(models.Model):
 
     def __str__(self):
         return f"Booking #{self.id} - {self.property.title}"
+
+
+class SavedProperty(models.Model):
+    """Lets a user 'favorite' a property to revisit later."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_properties")
+    property = models.ForeignKey(Property, on_delete=models.CASCADE, related_name="saved_by")
+    saved_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ("user", "property")
+
+    def __str__(self):
+        return f"{self.user.username} saved {self.property.title}"
 
 
 class ChatMessage(models.Model):

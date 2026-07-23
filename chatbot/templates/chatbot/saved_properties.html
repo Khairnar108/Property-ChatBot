@@ -1,0 +1,27 @@
+{% extends "chatbot/base.html" %}
+{% block title %}Saved properties{% endblock %}
+{% block content %}
+<h2>Saved properties</h2>
+{% if saved %}
+<div class="saved-list">
+    {% for s in saved %}
+    <div class="property-card">
+        <div class="card-image-wrap">
+            {% if s.property.image %}
+                <img class="p-image" src="{{ s.property.image.url }}" alt="{{ s.property.title }}">
+            {% else %}
+                <img class="p-image" src="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 260'%3E%3Crect width='400' height='260' fill='%23e4e1d6'/%3E%3C/svg%3E" alt="No photo">
+            {% endif %}
+        </div>
+        <div class="card-body">
+            <h3 class="p-title">{{ s.property.title }}</h3>
+            <p class="p-meta">{{ s.property.property_type }} - {{ s.property.purpose }} - {{ s.property.city }}{% if s.property.area %}, {{ s.property.area }}{% endif %}</p>
+            <p class="p-price">Rs. {{ s.property.price }}</p>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p>No saved properties yet. Tap the heart icon on any result in <a href="{% url 'chat' %}">the chat</a> to save it here.</p>
+{% endif %}
+{% endblock %}
